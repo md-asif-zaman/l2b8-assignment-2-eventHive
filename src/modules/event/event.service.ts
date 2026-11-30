@@ -40,8 +40,29 @@ const getSingleEventFromDB = async (id: string) => {
   return result;
 };
 
+const deleteEventFromDB = async (id: string) => {
+  const event = await pool.query(
+    `
+        SELECT * from events WHERE id = $1     
+    `,
+    [id],
+  );
+
+  if (event.rowCount === 0) {
+    throw new Error("Event not Found");
+  }
+
+  await pool.query(
+    `
+          DELETE from events WHERE id = $1
+      `,
+    [id],
+  );
+};
+
 export const eventService = {
   createEventToDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
+  deleteEventFromDB,
 };
