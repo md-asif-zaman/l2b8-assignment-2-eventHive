@@ -23,6 +23,25 @@ const createEventToDB = async (user: TJwtUser, payload: TEvent) => {
   return result;
 };
 
+const getAllEventsFromDB = async () => {
+  const result = await pool.query(`
+        SELECT * from events        
+        `);
+  return result;
+};
+
+const getSingleEventFromDB = async (id: string) => {
+  const result = await pool.query(
+    `
+        SELECT * from events WHERE id = $1     
+    `,
+    [id],
+  );
+  return result;
+};
+
 export const eventService = {
   createEventToDB,
+  getAllEventsFromDB,
+  getSingleEventFromDB,
 };
