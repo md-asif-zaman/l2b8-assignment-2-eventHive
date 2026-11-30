@@ -7,8 +7,6 @@ const signUpUser = async (req: Request, res: Response) => {
     const payload = req.body;
     const result = await authService.createUserIntoDB(payload);
 
-    console.log(result);
-
     sendResponse(res, {
       statusCode: 201,
       success: true,
@@ -34,6 +32,44 @@ const signUpUser = async (req: Request, res: Response) => {
   }
 };
 
+const loginUser = async (req: Request, res: Response) => {
+  try {
+    const payload = req.body;
+    const result = await authService.loginUserFromDB(payload);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Login successful",
+      data: result,
+    });
+  } catch (error: any) {
+    // if (error.code === "23505") {
+    //   return sendResponse(res, {
+    //     statusCode: 409,
+    //     success: false,
+    //     message: error.message || "email already registered",
+    //     error,
+    //   });
+    // } else {
+    //   return sendResponse(res, {
+    //     statusCode: 400,
+    //     success: false,
+    //     message: error.message || "validation failure",
+    //     error,
+    //   });
+    // }
+
+    sendResponse(res, {
+      statusCode: error.statusCode || 401,
+      success: false,
+      message: error.message,
+      error,
+    });
+  }
+};
+
 export const authController = {
   signUpUser,
+  loginUser,
 };

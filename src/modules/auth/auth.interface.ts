@@ -5,4 +5,4 @@ export type TSignUpUser = {
   role: "organizer" | "attendee";
 };
 
-export type TLogin = Pick<TSignUpUser, "email" | "password">;
+export type TLoginUser = Pick<TSignUpUser, "email" | "password">;
