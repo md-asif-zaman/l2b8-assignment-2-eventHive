@@ -4,7 +4,8 @@ type TSendResponse<T> = {
   statusCode: number;
   success: boolean;
   message: string;
-  data: T;
+  data?: T;
+  error?: any;
 };
 
 const sendResponse = <T>(res: Response, payload: TSendResponse<T>) => {
@@ -12,6 +13,7 @@ const sendResponse = <T>(res: Response, payload: TSendResponse<T>) => {
     success: payload.success,
     message: payload.message,
     data: payload.data,
+    error: payload.error,
   });
 };
 
