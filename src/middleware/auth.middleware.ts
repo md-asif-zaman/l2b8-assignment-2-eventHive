@@ -18,7 +18,18 @@ const auth = (...roles: TUserRole[]) => {
         });
       }
 
-      const decode = jwt.verify(token, env.jwt_secret) as JwtPayload;
+      let accessToken;
+
+      if (token.includes("Bearer")) {
+        accessToken = token.split(" ")[1];
+      } else {
+        accessToken = token;
+      }
+
+      const decode = jwt.verify(
+        accessToken as string,
+        env.jwt_secret,
+      ) as JwtPayload;
 
       if (roles.length && !roles.includes(decode.role)) {
         return sendResponse(res, {
