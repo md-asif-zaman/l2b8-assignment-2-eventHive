@@ -1,1 +1,14 @@
-export type TBooking = "confirmed" | "cancelled";
+import { Router } from "express";
+import { bookingController } from "./booking.controller";
+import auth from "../../middleware/auth.middleware";
+import { User_ROLE } from "../../types/authType";
+
+const router = Router();
+
+router.post(
+  "/",
+  auth(User_ROLE.attendee, User_ROLE.organizer),
+  bookingController.createBooking,
+);
+
+export const bookingRouter = router;

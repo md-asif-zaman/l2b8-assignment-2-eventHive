@@ -7,6 +7,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { authRouter } from "./modules/auth/auth.route";
 import { eventRouter } from "./modules/event/event.route";
+import { bookingRouter } from "./modules/booking/booking.route";
 
 const app: Application = express();
 
@@ -17,6 +18,7 @@ app.use(cookieParser());
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/events", eventRouter);
+app.use("/api/v1/bookings", bookingRouter);
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Root Route");
