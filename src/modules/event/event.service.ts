@@ -40,6 +40,62 @@ const getSingleEventFromDB = async (id: string) => {
   return result;
 };
 
+const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
+
+  const event = await pool.query(
+    `
+        SELECT * from events WHERE id = $1
+    `,
+    [id],
+  );
+  if (event.rowCount === 0) {
+    throw new Error("Event not Found");
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `
+    UPDATE events
+    SET
+    title = COALESCE($1, title),
+    description = COALESCE($2, description),
+    category = COALESCE($3, category),
+    date = COALESCE($4, date),
+    location = COALESCE($5, location),
+    total_seats = COALESCE($6, total_seats),
+    price = COALESCE($7, price),
+    updated_at = NOW()
+    WHERE id = $8
+    RETURNING *
+    `,
+      [
+        title ?? null,
+        description ?? null,
+        category ?? null,
+        date ?? null,
+        location ?? null,
+        total_seats ?? null,
+        price ?? null,
+        id,
+      ],
+    );
+
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 const deleteEventFromDB = async (id: string) => {
   const event = await pool.query(
     `
@@ -65,4 +121,5 @@ export const eventService = {
   getAllEventsFromDB,
   getSingleEventFromDB,
   deleteEventFromDB,
+  updateEventFromDB,
 };
