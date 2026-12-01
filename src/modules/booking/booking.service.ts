@@ -55,14 +55,31 @@ const createBookingToDB = async (user: JWT_User, payload: TBooking) => {
     await client.query("COMMIT");
     console.log(result);
     return result;
-  } catch (e) {
+  } catch (error) {
     await client.query("ROLLBACK");
-    throw e;
+    throw error;
   } finally {
     client.release();
   }
 };
 
+const getUserBookingsFromDB = async (user: JWT_User) => {
+  const bookings = await pool.query(
+    `
+    SELECT *
+    FROM bookings
+    INNER JOIN events
+    ON bookings.event_id = events.id
+    WHERE bookings.attendee_id = $1
+    ORDER BY bookings.created_at DESC
+    `,
+    [user.id],
+  );
+
+  return bookings;
+};
+
 export const bookingService = {
   createBookingToDB,
+  getUserBookingsFromDB,
 };

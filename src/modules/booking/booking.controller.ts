@@ -26,6 +26,29 @@ const createBooking = async (req: Request, res: Response) => {
   }
 };
 
+const getUserBookings = async (req: Request, res: Response) => {
+  try {
+    const result = await bookingService.getUserBookingsFromDB(
+      req.user as JWT_User,
+    );
+
+    sendResponse(res, {
+      statusCode: 201,
+      success: true,
+      message: "Bookings retrieved successfully",
+      data: result.rows,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 400,
+      success: false,
+      message: "Can not get bookings",
+      error,
+    });
+  }
+};
+
 export const bookingController = {
   createBooking,
+  getUserBookings,
 };
