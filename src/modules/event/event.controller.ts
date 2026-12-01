@@ -1,12 +1,12 @@
 import type { Request, Response } from "express";
 import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
-import type { TJwtUser } from "../../types/authType";
+import type { JWT_User } from "../../types/authType";
 
 const createEvent = async (req: Request, res: Response) => {
   try {
     const result = await eventService.createEventToDB(
-      req.user as TJwtUser,
+      req.user as JWT_User,
       req.body,
     );
 

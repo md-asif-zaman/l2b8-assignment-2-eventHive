@@ -1,8 +1,8 @@
 import { pool } from "../../config/db";
-import type { TJwtUser } from "../../types/authType";
+import type { JWT_User } from "../../types/authType";
 import type { TEvent } from "./event.interface";
 
-const createEventToDB = async (user: TJwtUser, payload: TEvent) => {
+const createEventToDB = async (user: JWT_User, payload: TEvent) => {
   const result = await pool.query(
     `
         INSERT INTO events(title, description, category, date, location, total_seats, available_seats, price, organizer_id)
