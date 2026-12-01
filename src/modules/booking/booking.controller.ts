@@ -48,7 +48,33 @@ const getUserBookings = async (req: Request, res: Response) => {
   }
 };
 
+const cancelBooking = async (req: Request, res: Response) => {
+  try {
+    const result = await bookingService.cancelBookingFromDB(
+      req.params.id as string,
+      req.user as JWT_User,
+    );
+
+    console.log(result);
+
+    sendResponse(res, {
+      statusCode: 201,
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result.rows[0],
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 400,
+      success: false,
+      message: "Can not Cancel bookings",
+      error,
+    });
+  }
+};
+
 export const bookingController = {
   createBooking,
   getUserBookings,
+  cancelBooking,
 };

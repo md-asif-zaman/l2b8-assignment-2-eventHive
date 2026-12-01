@@ -79,7 +79,81 @@ const getUserBookingsFromDB = async (user: JWT_User) => {
   return bookings;
 };
 
+const cancelBookingFromDB = async (booking_id: string, user: JWT_User) => {
+  const { id: user_id, role: user_role } = user;
+
+  //   console.log({ booking_id, user_id, user_role });
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const booking = await client.query(
+      `
+    SELECT *
+    FROM bookings
+    WHERE id = $1
+    `,
+      [booking_id],
+    );
+
+    if (booking.rowCount === 0) {
+      throw new Error("Booking not found");
+    }
+    if (booking.rows[0].attendee_id != user_id) {
+      throw new Error("Forbidden");
+    }
+    if (booking.rows[0].status === BOOKING_VALUES.cancelled) {
+      throw new Error("Conflict");
+    }
+
+    const event = await client.query(
+      `
+    SELECT *
+    FROM events
+    WHERE id = $1
+    `,
+      [booking.rows[0].event_id],
+    );
+
+    if (Number(Date.now()) > Number(event.rows[0].date)) {
+      throw new Error("Bad Request");
+    }
+
+    await client.query(
+      `
+        UPDATE events
+        SET
+        total_seats = total_seats + $1
+        WHERE id = $2
+    `,
+      [booking.rows[0].tickets_booked, event.rows[0].id],
+    );
+
+    const result = await client.query(
+      `
+        UPDATE bookings
+        SET
+        status = $1
+        WHERE id = $2
+        RETURNING *;
+        `,
+      [BOOKING_VALUES.cancelled, booking.rows[0].id],
+    );
+
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 export const bookingService = {
   createBookingToDB,
   getUserBookingsFromDB,
+  cancelBookingFromDB,
 };
