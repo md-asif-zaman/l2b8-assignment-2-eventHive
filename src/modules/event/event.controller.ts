@@ -13,7 +13,7 @@ const createEvent = async (req: Request, res: Response) => {
     statusCode: 201,
     success: true,
     message: "Event created successfully",
-    data: result.rows[0],
+    data: result?.rows[0],
   });
 };
 
@@ -24,26 +24,26 @@ const getAllEvents = async (req: Request, res: Response) => {
     statusCode: 200,
     success: true,
     message: "Events retrieved successfully",
-    data: result.rows,
+    data: result?.rows,
   });
 };
 
 const getSingleEvent = async (req: Request, res: Response) => {
   const result = await eventService.getSingleEventFromDB(
-    req.params.id as string,
+    req.params?.id as string,
   );
 
   sendResponse(res, {
     statusCode: 200,
     success: true,
     message: "Event retrieved successfully",
-    data: result.rows[0],
+    data: result,
   });
 };
 
 const updateEvent = async (req: Request, res: Response) => {
   const result = await eventService.updateEventFromDB(
-    req.params.id as string,
+    req.params?.id as string,
     req.body,
   );
 
@@ -51,7 +51,7 @@ const updateEvent = async (req: Request, res: Response) => {
     statusCode: 200,
     success: true,
     message: "Event updated successfully",
-    data: result.rows[0],
+    data: result?.rows[0],
   });
 };
 

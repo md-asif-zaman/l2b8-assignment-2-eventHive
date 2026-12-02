@@ -31,18 +31,40 @@ const createEventToDB = async (user: JWT_User, payload: TEvent) => {
 
 const getAllEventsFromDB = async () => {
   const result = await pool.query(`
-        SELECT * from events        
+        SELECT * from events
+        ORDER BY created_at DESC       
         `);
   return result;
 };
 
 const getSingleEventFromDB = async (id: string) => {
-  const result = await pool.query(
+  const event = await pool.query(
     `
-        SELECT * from events WHERE id = $1     
+        SELECT * from events WHERE id = $1
+        
     `,
     [id],
   );
+
+  if (event.rowCount === 0) {
+    throw new AppError(404, "event not found");
+  }
+
+  const organizer = await pool.query(
+    `
+       SELECT * from users WHERE id = $1
+        `,
+    [event?.rows[0]?.organizer_id],
+  );
+
+  const organizerResult = {
+    id: organizer.rows[0]?.id,
+    name: organizer.rows[0]?.name,
+    email: organizer.rows[0]?.email,
+  };
+
+  const result = { ...event?.rows[0], organizer: organizerResult };
+
   return result;
 };
 
