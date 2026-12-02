@@ -84,7 +84,6 @@ const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
     if (event?.rowCount === 0) {
       throw new AppError(404, "Event Not Found");
     }
-    console.log(event.rows[0]);
 
     const bookings = await pool.query(
       `
@@ -102,6 +101,9 @@ const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
     let availableSeats = event?.rows[0]?.available_seats;
 
     if (total_seats) {
+      if (total_seats < totalConfirmedTickets || total_seats < 0) {
+        throw new AppError(400, "Bad Request");
+      }
       availableSeats = total_seats - totalConfirmedTickets;
     }
 
