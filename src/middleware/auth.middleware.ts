@@ -4,6 +4,7 @@ import jwt, { type JwtPayload } from "jsonwebtoken";
 import env from "../config/env";
 import { pool } from "../config/db";
 import sendResponse from "../utils/sendResponse";
+import AppError from "./AppError";
 
 const auth = (...roles: TUserRole[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
@@ -11,11 +12,7 @@ const auth = (...roles: TUserRole[]) => {
       const token = req.headers.authorization;
 
       if (!token) {
-        return sendResponse(res, {
-          statusCode: 401,
-          success: false,
-          message: "Invalid Token",
-        });
+        throw new AppError(401, "Invalid Token");
       }
 
       let accessToken;
@@ -32,11 +29,7 @@ const auth = (...roles: TUserRole[]) => {
       ) as JwtPayload;
 
       if (roles.length && !roles.includes(decode.role)) {
-        return sendResponse(res, {
-          statusCode: 403,
-          success: false,
-          message: "You are not Authorized.",
-        });
+        throw new AppError(403, "You are not Authorized.");
       }
 
       req.user = decode;
