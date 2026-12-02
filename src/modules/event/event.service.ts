@@ -69,6 +69,10 @@ const getSingleEventFromDB = async (id: string) => {
 };
 
 const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
+  if (Object.keys(payload).length === 0) {
+    throw new AppError(400, "payload not found");
+  }
+
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
@@ -82,7 +86,7 @@ const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
       [id],
     );
     if (event?.rowCount === 0) {
-      throw new AppError(404, "Event Not Found");
+      throw new AppError(404, "event not found");
     }
 
     const bookings = await pool.query(
@@ -102,7 +106,7 @@ const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
 
     if (total_seats) {
       if (total_seats < totalConfirmedTickets || total_seats < 0) {
-        throw new AppError(400, "Bad Request");
+        throw new AppError(401, "Bad Request");
       }
       availableSeats = total_seats - totalConfirmedTickets;
     }
@@ -148,7 +152,7 @@ const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
   }
 };
 
-const deleteEventFromDB = async (id: string) => {
+const deleteEventFromDB = async (id: string, user: JWT_User) => {
   const event = await pool.query(
     `
         SELECT * from events WHERE id = $1     
@@ -157,7 +161,27 @@ const deleteEventFromDB = async (id: string) => {
   );
 
   if (event.rowCount === 0) {
-    throw new Error("Event not Found");
+    throw new AppError(404, "event not found");
+  }
+
+  if (user?.id !== event.rows[0].organizer_id) {
+    throw new AppError(403, "not the owner");
+  }
+
+  const bookings = await pool.query(
+    `
+    SELECT *
+    FROM bookings
+    WHERE event_id = $1
+    `,
+    [event.rows[0]?.id],
+  );
+
+  const confirmedBooking = bookings?.rows?.filter(
+    (book) => book.status === "confirmed",
+  );
+  if (confirmedBooking.length > 0) {
+    throw new AppError(400, "event has confirmed bookings");
   }
 
   await pool.query(

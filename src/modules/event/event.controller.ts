@@ -56,7 +56,10 @@ const updateEvent = async (req: Request, res: Response) => {
 };
 
 const deleteEvent = async (req: Request, res: Response) => {
-  await eventService.deleteEventFromDB(req.params.id as string);
+  await eventService.deleteEventFromDB(
+    req.params.id as string,
+    req.user as JWT_User,
+  );
 
   sendResponse(res, {
     statusCode: 200,
