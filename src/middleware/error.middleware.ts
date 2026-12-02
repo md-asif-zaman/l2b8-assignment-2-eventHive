@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import sendResponse from "../utils/sendResponse";
 
 const globalErrorHandler = (
   err: any,
@@ -6,9 +7,14 @@ const globalErrorHandler = (
   res: Response,
   next: NextFunction,
 ) => {
-  res.status(err.statusCode || 500).json({
+  let statusCode = err.statusCode || 500;
+  let message = err.message || "Internal Server Error";
+
+  sendResponse(res, {
+    statusCode: statusCode,
     success: false,
-    message: err.message || "Internal Server Error",
+    message,
+    error: err,
   });
 };
 

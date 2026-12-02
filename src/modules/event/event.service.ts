@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import AppError from "../../middleware/AppError";
 import type { JWT_User } from "../../types/authType";
 import type { TEvent } from "./event.interface";
 
@@ -51,7 +52,7 @@ const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
     [id],
   );
   if (event.rowCount === 0) {
-    throw new Error("Event not Found");
+    throw new AppError(404, "Event Not Found");
   }
 
   const client = await pool.connect();
