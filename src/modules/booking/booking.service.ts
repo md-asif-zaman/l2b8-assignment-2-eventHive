@@ -4,8 +4,6 @@ import { BOOKING_VALUES, type JWT_User } from "../../types/authType";
 import type { TBooking } from "./booking.interface";
 
 const createBookingToDB = async (user: JWT_User, payload: TBooking) => {
-  //   console.log({ user, payload });
-
   const event = await pool.query(`SELECT * FROM events where id=$1`, [
     payload.event_id,
   ]);
@@ -76,13 +74,25 @@ const getUserBookingsFromDB = async (user: JWT_User) => {
     [user.id],
   );
 
-  return bookings;
+  const formattedBookings = bookings.rows.map((booking) => ({
+    id: booking.id,
+    event: {
+      id: booking.event_id,
+      title: booking.title,
+      date: booking.date,
+      location: booking.location,
+    },
+    tickets_booked: booking.tickets_booked,
+    total_price: booking.total_price,
+    status: booking.status,
+    created_at: booking.created_at,
+  }));
+
+  return formattedBookings;
 };
 
 const cancelBookingFromDB = async (booking_id: string, user: JWT_User) => {
   const { id: user_id, role: user_role } = user;
-
-  //   console.log({ booking_id, user_id, user_role });
 
   const client = await pool.connect();
 
@@ -99,13 +109,13 @@ const cancelBookingFromDB = async (booking_id: string, user: JWT_User) => {
     );
 
     if (booking.rowCount === 0) {
-      throw new Error("Booking not found");
+      throw new AppError(404, "Not found");
     }
     if (booking.rows[0].attendee_id != user_id) {
-      throw new Error("Forbidden");
+      throw new AppError(403, "Forbidden");
     }
     if (booking.rows[0].status === BOOKING_VALUES.cancelled) {
-      throw new Error("Conflict");
+      throw new AppError(409, "Conflict");
     }
 
     const event = await client.query(
@@ -118,7 +128,7 @@ const cancelBookingFromDB = async (booking_id: string, user: JWT_User) => {
     );
 
     if (Number(Date.now()) > Number(event.rows[0].date)) {
-      throw new Error("Bad Request");
+      throw new AppError(400, "Bad Request");
     }
 
     await client.query(
