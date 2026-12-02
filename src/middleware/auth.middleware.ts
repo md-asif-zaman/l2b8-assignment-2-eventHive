@@ -14,7 +14,7 @@ const auth = (...roles: TUserRole[]) => {
         return sendResponse(res, {
           statusCode: 401,
           success: false,
-          message: "Access token not found.",
+          message: "Invalid Token",
         });
       }
 
@@ -33,7 +33,7 @@ const auth = (...roles: TUserRole[]) => {
 
       if (roles.length && !roles.includes(decode.role)) {
         return sendResponse(res, {
-          statusCode: 401,
+          statusCode: 403,
           success: false,
           message: "You are not Authorized.",
         });
