@@ -72,19 +72,39 @@ const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
-  const event = await pool.query(
-    `
-        SELECT * from events WHERE id = $1
-    `,
-    [id],
-  );
-  if (event.rowCount === 0) {
-    throw new AppError(404, "Event Not Found");
-  }
-
   const client = await pool.connect();
 
   try {
+    const event = await pool.query(
+      `
+        SELECT * from events WHERE id = $1
+    `,
+      [id],
+    );
+    if (event?.rowCount === 0) {
+      throw new AppError(404, "Event Not Found");
+    }
+    console.log(event.rows[0]);
+
+    const bookings = await pool.query(
+      `
+        SELECT * from bookings WHERE event_id = $1 AND status = 'confirmed'
+    `,
+      [event?.rows[0]?.id],
+    );
+
+    // total booked tickets which is all confirmed ticket
+    let totalConfirmedTickets = 0;
+    bookings?.rows.forEach(
+      (arr) => (totalConfirmedTickets += arr.tickets_booked),
+    );
+
+    let availableSeats = event?.rows[0]?.available_seats;
+
+    if (total_seats) {
+      availableSeats = total_seats - totalConfirmedTickets;
+    }
+
     await client.query("BEGIN");
 
     const result = await client.query(
@@ -98,8 +118,9 @@ const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
     location = COALESCE($5, location),
     total_seats = COALESCE($6, total_seats),
     price = COALESCE($7, price),
+    available_seats = $8,
     updated_at = NOW()
-    WHERE id = $8
+    WHERE id = $9
     RETURNING *
     `,
       [
@@ -110,6 +131,7 @@ const updateEventFromDB = async (id: string, payload: Partial<TEvent>) => {
         location ?? null,
         total_seats ?? null,
         price ?? null,
+        availableSeats,
         id,
       ],
     );
