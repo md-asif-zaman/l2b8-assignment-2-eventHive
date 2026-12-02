@@ -184,9 +184,18 @@ const deleteEventFromDB = async (id: string, user: JWT_User) => {
     throw new AppError(400, "event has confirmed bookings");
   }
 
+  const client = await pool.connect();
+
   await pool.query(
     `
           DELETE from events WHERE id = $1
+      `,
+    [id],
+  );
+
+  await pool.query(
+    `
+          DELETE from bookings WHERE event_id = $1
       `,
     [id],
   );
