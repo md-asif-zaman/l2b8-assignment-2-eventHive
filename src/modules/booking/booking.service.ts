@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import AppError from "../../middleware/AppError";
 import { BOOKING_VALUES, type JWT_User } from "../../types/authType";
 import type { TBooking } from "./booking.interface";
 
@@ -10,22 +11,22 @@ const createBookingToDB = async (user: JWT_User, payload: TBooking) => {
   ]);
 
   if (event.rowCount == 0) {
-    throw new Error("Event id not found.");
+    throw new AppError(404, "not found.");
   }
 
   if (user?.id === event?.rows[0]?.organizer_id) {
-    throw new Error("organizers cannot book their own events");
+    throw new AppError(403, "Forbidden ");
   }
 
   if (Number(Date.now()) > Number(event.rows[0].date)) {
-    throw new Error("date has already passed");
+    throw new AppError(400, "Bad Request");
   }
 
   if (payload.tickets_booked > event?.rows[0]?.available_seats) {
-    throw new Error("Insufficient seats");
+    throw new AppError(400, "Bad Request");
   }
 
-  const total_price = payload.tickets_booked * event?.rows[0]?.price;
+  const total_price = payload?.tickets_booked * event?.rows[0]?.price;
 
   const client = await pool.connect();
 
@@ -53,7 +54,6 @@ const createBookingToDB = async (user: JWT_User, payload: TBooking) => {
     );
 
     await client.query("COMMIT");
-    console.log(result);
     return result;
   } catch (error) {
     await client.query("ROLLBACK");
