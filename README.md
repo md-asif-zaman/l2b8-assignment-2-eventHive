@@ -11,8 +11,8 @@ The application includes JWT-based authentication, role-based authorization, tra
 
 ## 🎥 Interview / Project Demonstration Videos
 
-- **Video 1:** [Add video link here]
-- **Video 2:** [Add video link here]
+- **Video 1:** https://drive.google.com/file/d/1q-Wo1F_e6VTe2Oyd1vrNtgVdLBypJtqp/view
+- **Video 2:** https://drive.google.com/file/d/1MLuidJaIuDXM1FMwL8cRHPox6uNSU13j/view
 
 ---
 
